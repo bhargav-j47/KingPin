@@ -1,0 +1,17 @@
+# Large training dataset (exceeds GitHub 100 MB limit)
+chessData.csv
+
+# Python / build artifacts
+__pycache__/
+*.py[cod]
+dist/
+build/
+*.spec
+
+# RL scratch / candidate files
+rl_replay_buffer.csv
+nnue_model_cand.pt
+nnue_weights_cand.npz
+nnue_weights_cand.bin
+nnue_engine_cand.dll
+nnue_engine_cand.so
