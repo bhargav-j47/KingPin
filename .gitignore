@@ -1,5 +1,10 @@
-# Large training dataset (exceeds GitHub 100 MB limit)
+# Large datasets & RL replay buffers (exceeds GitHub 100 MB limit)
+data/
 chessData.csv
+rl_replay_buffer.csv
+
+# Stockfish binary (~98 MB)
+tests/stockfish/
 
 # Python / build artifacts
 __pycache__/
@@ -9,9 +14,5 @@ build/
 *.spec
 
 # RL scratch / candidate files
-rl_replay_buffer.csv
-nnue_model_cand.pt
-nnue_weights_cand.npz
-nnue_weights_cand.bin
-nnue_engine_cand.dll
-nnue_engine_cand.so
+weights/*_cand.*
+src/engine/nnue_engine_cand.*

@@ -1,4 +1,9 @@
-import game
+import os
+import sys
+_ROOT_DIR = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+if _ROOT_DIR not in sys.path:
+    sys.path.insert(0, _ROOT_DIR)
+from src.core import game
 import random
 from timeit import default_timer as timer
 import threading

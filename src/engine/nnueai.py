@@ -30,8 +30,10 @@ CHESS_PIECE_VAL = {
 }
 
 _BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-_WEIGHTS_PATH = os.path.join(_BASE_DIR, 'nnue_weights.npz')
-_BIN_WEIGHTS_PATH = os.path.join(_BASE_DIR, 'nnue_weights.bin')
+_ROOT_DIR = os.path.dirname(os.path.dirname(_BASE_DIR))
+_WEIGHTS_DIR = os.path.join(_ROOT_DIR, 'weights')
+_WEIGHTS_PATH = os.path.join(_WEIGHTS_DIR, 'nnue_weights.npz')
+_BIN_WEIGHTS_PATH = os.path.join(_WEIGHTS_DIR, 'nnue_weights.bin')
 _LIB_EXT = '.dll' if os.name == 'nt' else ('.dylib' if sys.platform == 'darwin' else '.so')
 _DLL_PATH = os.path.join(_BASE_DIR, f'nnue_engine{_LIB_EXT}')
 _WEIGHTS = None

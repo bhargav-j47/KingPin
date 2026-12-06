@@ -1,12 +1,19 @@
 import argparse
+import os
+import sys
 import pygame as pg
-import game
-from game import Gamestate
-from aiplayer import Bestmove as AIPlayerBestmove
-from nnueai import getbestmove as nnue_getbestmove
 import time as t
 from timeit import default_timer as timer
 import copy
+
+_ROOT_DIR = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+if _ROOT_DIR not in sys.path:
+    sys.path.insert(0, _ROOT_DIR)
+
+from src.core import game
+from src.core.game import Gamestate
+from src.engine.aiplayer import Bestmove as AIPlayerBestmove
+from src.engine.nnueai import getbestmove as nnue_getbestmove
 
 # Opponent options: "aiplayer" or "nnueplayer"
 OPPONENT = "nnueplayer"
@@ -24,23 +31,25 @@ audio={}
 
 
 def LoadImages(SQ_size):
-    images['p']=pg.transform.scale(pg.image.load('D:/projects/chess/images/Bp.png'),(SQ_size,SQ_size))
-    images['n']=pg.transform.scale(pg.image.load('D:/projects/chess/images/Bn.png'),(SQ_size,SQ_size))
-    images['b']=pg.transform.scale(pg.image.load('D:/projects/chess/images/Bb.png'),(SQ_size,SQ_size))
-    images['r']=pg.transform.scale(pg.image.load('D:/projects/chess/images/Br.png'),(SQ_size,SQ_size))
-    images['q']=pg.transform.scale(pg.image.load('D:/projects/chess/images/Bq.png'),(SQ_size,SQ_size))
-    images['k']=pg.transform.scale(pg.image.load('D:/projects/chess/images/Bk.png'),(SQ_size,SQ_size))
-    images['P']=pg.transform.scale(pg.image.load('D:/projects/chess/images/Wp.png'),(SQ_size,SQ_size))
-    images['N']=pg.transform.scale(pg.image.load('D:/projects/chess/images/Wn.png'),(SQ_size,SQ_size))
-    images['B']=pg.transform.scale(pg.image.load('D:/projects/chess/images/Wb.png'),(SQ_size,SQ_size))
-    images['R']=pg.transform.scale(pg.image.load('D:/projects/chess/images/Wr.png'),(SQ_size,SQ_size))
-    images['Q']=pg.transform.scale(pg.image.load('D:/projects/chess/images/Wq.png'),(SQ_size,SQ_size))
-    images['K']=pg.transform.scale(pg.image.load('D:/projects/chess/images/Wk.png'),(SQ_size,SQ_size))
+    img_dir = os.path.join(_ROOT_DIR, 'assets', 'images')
+    images['p']=pg.transform.scale(pg.image.load(os.path.join(img_dir, 'Bp.png')),(SQ_size,SQ_size))
+    images['n']=pg.transform.scale(pg.image.load(os.path.join(img_dir, 'Bn.png')),(SQ_size,SQ_size))
+    images['b']=pg.transform.scale(pg.image.load(os.path.join(img_dir, 'Bb.png')),(SQ_size,SQ_size))
+    images['r']=pg.transform.scale(pg.image.load(os.path.join(img_dir, 'Br.png')),(SQ_size,SQ_size))
+    images['q']=pg.transform.scale(pg.image.load(os.path.join(img_dir, 'Bq.png')),(SQ_size,SQ_size))
+    images['k']=pg.transform.scale(pg.image.load(os.path.join(img_dir, 'Bk.png')),(SQ_size,SQ_size))
+    images['P']=pg.transform.scale(pg.image.load(os.path.join(img_dir, 'Wp.png')),(SQ_size,SQ_size))
+    images['N']=pg.transform.scale(pg.image.load(os.path.join(img_dir, 'Wn.png')),(SQ_size,SQ_size))
+    images['B']=pg.transform.scale(pg.image.load(os.path.join(img_dir, 'Wb.png')),(SQ_size,SQ_size))
+    images['R']=pg.transform.scale(pg.image.load(os.path.join(img_dir, 'Wr.png')),(SQ_size,SQ_size))
+    images['Q']=pg.transform.scale(pg.image.load(os.path.join(img_dir, 'Wq.png')),(SQ_size,SQ_size))
+    images['K']=pg.transform.scale(pg.image.load(os.path.join(img_dir, 'Wk.png')),(SQ_size,SQ_size))
 
 def LoadAudio():
-    audio['n']=pg.mixer.Sound('D:/projects/chess/audio/notify.mp3')
-    audio['m']=pg.mixer.Sound('D:/projects/chess/audio/move-self.mp3')
-    audio['c']=pg.mixer.Sound('D:/projects/chess/audio/capture.mp3')
+    aud_dir = os.path.join(_ROOT_DIR, 'assets', 'audio')
+    audio['n']=pg.mixer.Sound(os.path.join(aud_dir, 'notify.mp3'))
+    audio['m']=pg.mixer.Sound(os.path.join(aud_dir, 'move-self.mp3'))
+    audio['c']=pg.mixer.Sound(os.path.join(aud_dir, 'capture.mp3'))
 
     pg.mixer.music.set_volume(0.5)
 

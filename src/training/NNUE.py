@@ -1,4 +1,5 @@
 import argparse
+import os
 import time
 import numpy as np
 import pandas as pd
@@ -6,6 +7,11 @@ import torch
 import torch.nn as nn
 import torch.nn.functional as F
 from torch.utils.data import TensorDataset, DataLoader
+
+_SRC_DIR = os.path.dirname(os.path.abspath(__file__))
+_ROOT_DIR = os.path.dirname(os.path.dirname(_SRC_DIR))
+_WEIGHTS_DIR = os.path.join(_ROOT_DIR, 'weights')
+_DATA_DIR = os.path.join(_ROOT_DIR, 'data')
 
 # Piece index mapping from White's perspective (0..5 White, 6..11 Black)
 PIECE_TO_IDX = {
@@ -246,15 +252,18 @@ def export_bin_weights(state: dict, bin_path: str):
 
 
 def train(
-    data_path: str = 'chessData.csv',
+    data_path: str = os.path.join(_DATA_DIR, 'chessData.csv'),
     nrows: int = 2_000_000,
     epochs: int = 10,
     batch_size: int = 8192,
     lr: float = 3e-3,
     val_split: float = 0.05,
-    pt_path: str = 'nnue_model.pt',
-    npz_path: str = 'nnue_weights.npz',
+    pt_path: str = os.path.join(_WEIGHTS_DIR, 'nnue_model.pt'),
+    npz_path: str = os.path.join(_WEIGHTS_DIR, 'nnue_weights.npz'),
+    resume_pt: str = '',
 ):
+    os.makedirs(os.path.dirname(os.path.abspath(pt_path)), exist_ok=True)
+    os.makedirs(os.path.dirname(os.path.abspath(npz_path)), exist_ok=True)
     device = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
     print(f"Training HalfKP NNUE on device: {device}")
 
@@ -353,13 +362,13 @@ def train(
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description='Train HalfKP Chess NNUE on chessData.csv')
-    parser.add_argument('--data', type=str, default='chessData.csv')
+    parser.add_argument('--data', type=str, default=os.path.join(_DATA_DIR, 'chessData.csv'))
     parser.add_argument('--rows', type=int, default=2_000_000)
     parser.add_argument('--epochs', type=int, default=10)
     parser.add_argument('--batch-size', type=int, default=8192)
     parser.add_argument('--lr', type=float, default=3e-3)
-    parser.add_argument('--pt-out', type=str, default='nnue_model.pt')
-    parser.add_argument('--npz-out', type=str, default='nnue_weights.npz')
+    parser.add_argument('--pt-out', type=str, default=os.path.join(_WEIGHTS_DIR, 'nnue_model.pt'))
+    parser.add_argument('--npz-out', type=str, default=os.path.join(_WEIGHTS_DIR, 'nnue_weights.npz'))
     args = parser.parse_args()
 
     train(

@@ -15,12 +15,19 @@ import torch
 import torch.nn as nn
 from torch.utils.data import DataLoader, TensorDataset
 
-from NNUE import MAX_PAWNS, MAX_PIECES, NNUE, PAD_IDX, PAD_PST_IDX, encode_fen, export_weights, parse_eval
-from nnueai import _GM_OPENING_LINES
+_TRAIN_DIR = os.path.dirname(os.path.abspath(__file__))
+ROOT_DIR = os.path.dirname(os.path.dirname(_TRAIN_DIR))
+if ROOT_DIR not in sys.path:
+    sys.path.insert(0, ROOT_DIR)
 
-BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+from src.training.NNUE import MAX_PAWNS, MAX_PIECES, NNUE, PAD_IDX, PAD_PST_IDX, encode_fen, export_weights, parse_eval
+from src.engine.nnueai import _GM_OPENING_LINES
+
+ENGINE_DIR = os.path.join(ROOT_DIR, 'src', 'engine')
+WEIGHTS_DIR = os.path.join(ROOT_DIR, 'weights')
+DATA_DIR = os.path.join(ROOT_DIR, 'data')
 DLL_EXT = '.dll' if os.name == 'nt' else ('.dylib' if sys.platform == 'darwin' else '.so')
-ENGINE_LIB = os.path.join(BASE_DIR, f'nnue_engine{DLL_EXT}')
+ENGINE_LIB = os.path.join(ENGINE_DIR, f'nnue_engine{DLL_EXT}')
 
 _W_DLL = None
 _W_DLL_B = None
@@ -276,10 +283,10 @@ def fine_tune_and_gate(
             cnt += b_y.size(0)
         print(f"  [Fine-tune Ep {ep}/{epochs}] loss={loss_sum / cnt:.4f}")
 
-    cand_pt = os.path.join(BASE_DIR, 'nnue_model_cand.pt')
-    cand_npz = os.path.join(BASE_DIR, 'nnue_weights_cand.npz')
-    cand_bin = os.path.join(BASE_DIR, 'nnue_weights_cand.bin')
-    cand_lib = os.path.join(BASE_DIR, f'nnue_engine_cand{DLL_EXT}')
+    cand_pt = os.path.join(WEIGHTS_DIR, 'nnue_model_cand.pt')
+    cand_npz = os.path.join(WEIGHTS_DIR, 'nnue_weights_cand.npz')
+    cand_bin = os.path.join(WEIGHTS_DIR, 'nnue_weights_cand.bin')
+    cand_lib = os.path.join(ENGINE_DIR, f'nnue_engine_cand{DLL_EXT}')
 
     torch.save(model.state_dict(), cand_pt)
     export_weights(model, cand_npz)
@@ -329,13 +336,16 @@ def main():
     parser.add_argument("--lr", type=float, default=1e-4)
     parser.add_argument("--gate-games", type=int, default=20)
     parser.add_argument("--max-iters", type=int, default=0, help="0 = run indefinitely until 'q' or Ctrl+C")
-    parser.add_argument("--replay-csv", type=str, default=os.path.join(BASE_DIR, "rl_replay_buffer.csv"))
-    parser.add_argument("--anchor-csv", type=str, default=os.path.join(BASE_DIR, "chessData.csv"))
+    parser.add_argument("--replay-csv", type=str, default=os.path.join(DATA_DIR, "rl_replay_buffer.csv"))
+    parser.add_argument("--anchor-csv", type=str, default=os.path.join(DATA_DIR, "chessData.csv"))
     args = parser.parse_args()
 
-    curr_pt = os.path.join(BASE_DIR, "nnue_model.pt")
-    curr_npz = os.path.join(BASE_DIR, "nnue_weights.npz")
-    curr_bin = os.path.join(BASE_DIR, "nnue_weights.bin")
+    os.makedirs(DATA_DIR, exist_ok=True)
+
+    os.makedirs(WEIGHTS_DIR, exist_ok=True)
+    curr_pt = os.path.join(WEIGHTS_DIR, "nnue_model.pt")
+    curr_npz = os.path.join(WEIGHTS_DIR, "nnue_weights.npz")
+    curr_bin = os.path.join(WEIGHTS_DIR, "nnue_weights.bin")
 
     def _sigint_handler(signum, frame):
         global _STOP_REQUESTED

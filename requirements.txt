@@ -1,0 +1,5 @@
+pygame>=2.5.0
+chess>=1.11.0
+numpy>=1.26.0
+pandas>=2.0.0
+torch>=2.2.0

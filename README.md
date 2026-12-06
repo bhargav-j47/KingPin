@@ -3,17 +3,17 @@
 This is an extension to my 1st-year chess game project, adding an intelligent NNUE-based engine that is significantly stronger than the original simple alpha-beta pruning bot. Well  most of extension work is done using antigravity.
 
 * **What I built from scratch :**
-  * Chess game logic, legal move rules, and FEN handling ([game.py](game.py))
-  * Pygame UI, board rendering, sound effects, and move input ([chessgame.py](chessgame.py))
-  * Simple alpha-beta pruning bot with handcrafted piece-square tables ([aiplayer.py](aiplayer.py))
-  * Initial Keras MLP / NNUE prototype ([NNUE.py](NNUE.py), [nnueai.py](nnueai.py))
+  * Chess game logic, legal move rules, and FEN handling ([src/core/game.py](src/core/game.py))
+  * Pygame UI, board rendering, sound effects, and move input ([src/core/chessgame.py](src/core/chessgame.py), [main.py](main.py))
+  * Simple alpha-beta pruning bot with handcrafted piece-square tables ([src/engine/aiplayer.py](src/engine/aiplayer.py))
+  * Initial Keras MLP / NNUE prototype ([src/training/NNUE.py](src/training/NNUE.py), [src/engine/nnueai.py](src/engine/nnueai.py))
 
 * **What was built using Antigravity:**
-  * Better neural architecture: dual-perspective **16-bucket King-Bucketed HalfKP NNUE** (`12,288 -> 256 -> 64 -> 32 -> 1`) with a learnable piece-square baseline and bounded positional residual ([NNUE.py](NNUE.py))
-  * GPU training pipeline on PyTorch (`cuda`) over `2,000,000` Stockfish-evaluated positions from `chessData.csv`
-  * Porting the NNUE evaluation and bitboard search to 64-bit AVX2/FMA C++ ([nnue_engine.cpp](nnue_engine.cpp) → `nnue_engine.dll`) for **~737,000+ nodes/sec** without breaking `game.py` or `chessgame.py`
-  * UI upgrades in [chessgame.py](chessgame.py): pre-game setup screen (color, opponent, max AI thinking time), auto-flipped board with human at the bottom, last-move highlight, and castling/check fixes
-  * Parallel **RL self-play training** ([rl_train.py](rl_train.py)): multiprocessing C++ self-play (`nnue_engine.dll`) + TD-Leaf search-bootstrapped targets + 50% `chessData.csv` replay mix + GPU fine-tuning + automated gating match with graceful stop (`q` or `Ctrl+C`)
+  * Better neural architecture: dual-perspective **16-bucket King-Bucketed HalfKP NNUE** (`12,288 -> 256 -> 64 -> 32 -> 1`) with a learnable piece-square baseline and bounded positional residual ([src/training/NNUE.py](src/training/NNUE.py))
+  * GPU training pipeline on PyTorch (`cuda`) over `2,000,000` Stockfish-evaluated positions from `data/chessData.csv`
+  * Porting the NNUE evaluation and bitboard search to 64-bit AVX2/FMA C++ ([src/engine/nnue_engine.cpp](src/engine/nnue_engine.cpp) → `src/engine/nnue_engine.dll`) for **~737,000+ nodes/sec** without breaking `src/core/game.py` or `src/core/chessgame.py`
+  * UI upgrades in [src/core/chessgame.py](src/core/chessgame.py): pre-game setup screen (color, opponent, max AI thinking time), auto-flipped board with human at the bottom, last-move highlight, and castling/check fixes
+  * Parallel **RL self-play training** ([src/training/rl_train.py](src/training/rl_train.py)): multiprocessing C++ self-play (`src/engine/nnue_engine.dll`) + TD-Leaf search-bootstrapped targets + 50% `data/chessData.csv` replay mix + GPU fine-tuning + automated gating match with graceful stop (`q` or `Ctrl+C`)
   * This readme :)
 ---
 
@@ -60,32 +60,38 @@ Tested in a 6-game gauntlet against **Stockfish 19** (`UCI_LimitStrength = true`
 
 ### Play the Game
 ```powershell
-python chessgame.py
+pip install -r requirements.txt
+python main.py
 ```
 Optional CLI flags:
 ```powershell
-python chessgame.py --opponent nnueplayer --color black --time 6
+python main.py --opponent nnueplayer --color black --time 6
 ```
 
 ### Train the NNUE Model (Supervised)
 ```powershell
-python NNUE.py --rows 2000000 --epochs 10 --batch-size 8192
+python src/training/NNUE.py --rows 2000000 --epochs 10 --batch-size 8192
 ```
-This trains on `chessData.csv` (using CUDA if available) and exports `nnue_model.pt`, `nnue_weights.npz`, and `nnue_weights.bin`.
+This trains on `data/chessData.csv` (using CUDA if available) and exports `weights/nnue_model.pt`, `weights/nnue_weights.npz`, and `weights/nnue_weights.bin`.
 
 ### Run Parallel RL Self-Play Training
 ```powershell
-python rl_train.py
+python src/training/rl_train.py --workers 12
 ```
-Runs indefinitely across multiple CPU processes (`nnue_engine.dll` self-play) + GPU fine-tuning (`cuda`) + automated gating matches. Press **`q`** (or `Ctrl+C`) at any time to finish the current batch, test the candidate weights, save them if they score `>= 50%`, and exit cleanly.
+Runs indefinitely across multiple CPU processes (`src/engine/nnue_engine.dll` self-play) + GPU fine-tuning (`cuda`) + automated gating matches. Press **`q`** (or `Ctrl+C`) at any time to finish the current batch, test the candidate weights, save them if they score `>= 50%`, and exit cleanly.
+
+### Run Stockfish Elo Gauntlet
+```powershell
+python tests/elo_test.py --time-per-move 4.0 --start-elo 1900 --games-per-elo 2 --workers 2
+```
 
 ### Recompile the C++ Engine
 **Windows (64-bit MinGW-w64):**
 ```powershell
-x86_64-w64-mingw32-g++ -O3 -std=c++17 -mavx2 -mfma -shared -static -static-libgcc -static-libstdc++ -o nnue_engine.dll nnue_engine.cpp
+x86_64-w64-mingw32-g++ -O3 -std=c++17 -mavx2 -mfma -shared -static -static-libgcc -static-libstdc++ -o src/engine/nnue_engine.dll src/engine/nnue_engine.cpp
 ```
 
 **Linux (GCC / Clang):**
 ```bash
-g++ -O3 -std=c++17 -mavx2 -mfma -shared -fPIC -o nnue_engine.so nnue_engine.cpp
+g++ -O3 -std=c++17 -mavx2 -mfma -shared -fPIC -o src/engine/nnue_engine.so src/engine/nnue_engine.cpp
 ```
