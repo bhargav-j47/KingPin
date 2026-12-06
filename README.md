@@ -1,6 +1,6 @@
-# Chess Engine & NNUE Extension
+# KingPin
 
-This is an extension to my 1st-year chess game project, adding an intelligent NNUE-based engine that is significantly stronger than the original simple alpha-beta pruning bot. Well  most of extension work is done using antigravity.
+This is an extension to my 1st-year chess game project, adding **KingPin** — an intelligent NNUE-based chess engine that is significantly stronger than the original simple alpha-beta pruning bot. Well  most of extension work is done using antigravity.
 
 * **What I built from scratch :**
   * Chess game logic, legal move rules, and FEN handling ([src/core/game.py](src/core/game.py))
